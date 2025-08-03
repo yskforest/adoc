@@ -1,0 +1,246 @@
+= ソフトウェア仕様書サンプル
+:doctype: book
+:toc: left
+:toclevels: 2
+:sectnums:
+:imagesdir: ./images
+:plantuml-server-url: http://www.plantuml.com/plantuml
+:source-highlighter: highlightjs
+
+.改訂履歴
+[width="80%", options="header"]
+|===
+| 日付       | バージョン | 作成者 | 変更内容
+| 2023-10-27 | 1.0        | Gemini  | 初版作成
+| 2023-10-28 | 1.1        | Gemini  | コンポーネント図、ER図を追加
+| 2023-10-29 | 1.2        | Gemini  | 改訂履歴、API定義テーブル、注釈ブロックを追加
+|===
+
+本書は、AsciidocとPlantUMLを用いて作成されたソフトウェア仕様書のサンプルです。
+各セクションで、代表的なUML図の記述例を示します。
+
+== シーケンス図
+
+シーケンス図は、オブジェクト間のインタラクションを時系列で表現します。
+以下は、ユーザーがシステムにログインする際の処理フローの例です。
+
+[plantuml, login_sequence]
+----
+@startuml
+title ログインシーケンス
+actor User
+participant "Web Server" as Server
+database "Database" as DB
+
+User -> Server: ログイン要求 (ID, Password)
+activate Server
+
+Server -> DB: ユーザー情報問い合わせ
+activate DB
+DB --> Server: ユーザー情報
+deactivate DB
+
+alt パスワード一致
+    Server --> User: ログイン成功
+else パスワード不一致
+    Server --> User: ログイン失敗
+end
+
+deactivate Server
+@enduml
+----
+
+== ユースケース図
+
+ユースケース図は、システムが提供する機能と、それを利用するアクター（利用者）との関係を示します。
+以下は、オンラインショッピングシステムの簡単なユースケースの例です。
+
+[plantuml, online_shopping_usecase]
+----
+@startuml
+title オンラインショッピングのユースケース
+left to right direction
+actor Customer
+
+rectangle "オンラインショッピングシステム" {
+  Customer -- (商品を検索する)
+  Customer -- (カートに入れる)
+  Customer -- (注文する)
+  (注文する) .> (商品を検索する) : <<include>>
+  (注文する) .> (カートに入れる) : <<include>>
+}
+@enduml
+----
+
+== クラス図
+
+クラス図は、システムの静的な構造をクラスとその関係性で表現します。
+以下は、簡単なECサイトのデータモデルの例です。
+
+[plantuml, ec_class_diagram]
+----
+@startuml
+title ECサイトのクラス図
+class Customer {
+  -id: String
+  -name: String
+  +placeOrder(Order): void
+}
+
+class Order {
+  -id: String
+  -date: Date
+  -status: String
+  +addProduct(Product): void
+}
+
+class Product {
+  -id: String
+  -name: String
+  -price: double
+}
+
+Customer "1" -- "0..*" Order : places
+Order "1" -- "1..*" Product : contains
+@enduml
+----
+
+== ステートマシン図
+
+ステートマシン図は、一つのオブジェクトが取りうる状態とその遷移を示します。
+以下は、注文（Order）オブジェクトの状態遷移の例です。
+
+[plantuml, order_state_machine]
+----
+@startuml
+title 注文ステートマシン
+[*] --> 注文受付
+注文受付 --> 支払い済み : 支払い処理
+注文受付 --> キャンセル済み : キャンセル処理
+
+支払い済み --> 発送済み : 発送処理
+発送済み --> 配達完了 : 配達
+
+配達完了 --> [*]
+キャンセル済み --> [*]
+@enduml
+----
+
+== フローチャート
+
+フローチャート（アクティビティ図）は、処理やワークフローの流れを視覚的に表現します。
+以下は、ユーザー登録フローの例です。
+
+[plantuml, user_registration_flowchart]
+----
+@startuml
+title ユーザー登録フロー
+start
+:ユーザーが登録フォームを入力;
+if (入力内容のバリデーション) then (OK)
+  :データベースにユーザー情報を保存;
+  :登録完了メールを送信;
+  :登録完了ページを表示;
+else (NG)
+  :エラーメッセージと共にフォームを再表示;
+endif
+stop
+@enduml
+----
+
+== コンポーネント図
+
+コンポーネント図は、システムの物理的な構成要素（コンポーネント）と、それらの間の依存関係を示します。
+ウェブアプリケーションの基本的な構成例を以下に示します。
+
+[plantuml, webapp_component]
+----
+@startuml
+title Webアプリケーションのコンポーネント構成
+
+node "クライアント" {
+  [Webブラウザ]
+}
+
+node "サーバー" {
+  component [Webサーバー]
+  component [アプリケーションサーバー]
+  database [データベース]
+}
+
+[Webブラウザ] ..> [Webサーバー] : HTTP/HTTPS
+[Webサーバー] --> [アプリケーションサーバー] : API
+[アプリケーションサーバー] ..> [データベース] : DB接続
+
+@enduml
+----
+
+== ER図
+
+ER図（実体関連図）は、データベースのテーブル（エンティティ）と、その間の関連（リレーションシップ）を表現します。
+ブログシステムの簡単なデータ構造の例を以下に示します。
+
+[plantuml, blog_er_diagram]
+----
+@startuml
+title ブログシステムのER図
+
+entity "User" {
+  * id [PK]
+  --
+  name: varchar
+  email: varchar
+}
+
+entity "Post" {
+  * id [PK]
+  --
+  title: varchar
+  content: text
+  # user_id [FK]
+}
+
+User ||--o{ Post
+@enduml
+----
+
+== テーブル (API定義)
+
+ご指摘の通り、仕様書においてテーブルは非常に重要な要素です。
+APIのエンドポイント、パラメータ、データ辞書などを記述するのに役立ちます。
+
+.ユーザーAPI定義
+[cols="1,2,3,2", options="header"]
+|===
+| HTTPメソッド | エンドポイント | 説明 | パラメータ
+
+| `GET`
+| `/api/users/{id}`
+| 指定されたIDのユーザー情報を取得する。
+| `id` (パスパラメータ): ユーザーID
+
+| `POST`
+| `/api/users`
+| 新しいユーザーを作成する。
+| `name` (ボディ): ユーザー名
+`email` (ボディ): メールアドレス
+|===
+
+== 注釈ブロック
+
+仕様書内で特に注意を促したい箇所には、注釈ブロックが便利です。
+
+[NOTE]
+====
+これは補足情報（NOTE）です。関連情報や豆知識を記述します。
+====
+
+[IMPORTANT]
+====
+これは重要事項（IMPORTANT）です。読者が必ず理解すべき内容を記述します。
+====
+
+[WARNING]
+====
+これは警告（WARNING）です。実行すると予期せぬ問題を引き起こす可能性がある操作などについて記述します。
+====
